@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MVMODELS — Modelos en Ecuador</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --panel:#0b1225e6;      /* header bg */
+      --text:#e2e8f0;         /* slate-200 */
+      --ink:#111827;          /* gray-900 */
+      --gold:#D4AF37;
+      --gold-soft:#F7E7CE;
+      --card:#ffffff;
+      --muted:#64748b;        /* slate-500 */
+      --accent:#000000;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; color:#111; background:#fff; line-height:1.55}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:1000; backdrop-filter:saturate(1.2) blur(8px);
+      background: rgba(11,18,37,.95); border-bottom:1px solid #334155; color:var(--text);
+    }
+    nav{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .brand-badge{width:40px;height:40px;border-radius:50%;background:#fff;position:relative;display:grid;place-items:center}
+    .brand-badge::before{
+      content:''; position:absolute; width:30px;height:30px;border-radius:50%;
+      background: radial-gradient(circle,transparent 40%, #000 41%, #000 44%, transparent 45%),
+                  conic-gradient(#000 0 30deg, transparent 30 60deg, #000 60 90deg, transparent 90 120deg, #000 120 150deg, transparent 150 180deg, #000 180 210deg, transparent 210 240deg, #000 240 270deg, transparent 270 300deg, #000 300 330deg, transparent 330 360deg);
+    }
+    .brand-name{color:#fff;font-weight:800; font-size:1.25rem; letter-spacing:.5px}
+
+    .links{display:flex;gap:20px;align-items:center; list-style:none}
+    .links a{color:var(--text);text-decoration:none;font-weight:600}
+    .links a:hover{color:#fff}
+    .menu{display:none;background:none;border:0;color:#fff;font-size:1.25rem}
+
+    /* Hero */
+    .hero{
+      min-height:65vh; display:grid; place-items:center; text-align:center; color:#fff;
+      background:
+        linear-gradient(135deg, rgba(15,23,42,.82), rgba(30,41,59,.70), rgba(15,118,110,.6)),
+        url('https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    }
+    .hero h1{font-size:3rem; text-shadow: 0 8px 30px rgba(0,0,0,.55)}
+    .hero p{opacity:.95; margin-top:8px}
+    .cta{margin-top:22px; display:inline-block; background:#fff; color:#000; padding:12px 18px; border-radius:999px; font-weight:700; text-decoration:none; box-shadow:0 10px 30px rgba(255,255,255,.25)}
+    .cta:hover{transform:translateY(-2px)}
+
+    /* Sections */
+    section{max-width:1200px;margin:auto;padding:56px 20px}
+    .title{font-size:2rem; text-align:center; margin-bottom:26px; position:relative}
+    .title::after{content:''; width:94px;height:3px; background:linear-gradient(90deg,var(--gold),var(--gold-soft));
+      position:absolute;left:50%;transform:translateX(-50%); bottom:-10px}
+
+    /* Controls */
+    .controls{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:22px 0 30px}
+    .input{border:1px solid #e5e7eb; padding:10px 12px; border-radius:10px; min-width:260px}
+    .select{border:1px solid #e5e7eb; padding:10px 12px; border-radius:10px}
+
+    /* Grid */
+    .grid{display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:18px}
+    .card{background:var(--card); border:1px solid #eee; border-radius:16px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.08); transition:transform .2s}
+    .card:hover{transform:translateY(-4px)}
+    .photo{width:100%; height:280px; object-fit:cover; background:#f8fafc}
+    .meta{padding:12px 14px}
+    .name{font-weight:800; font-size:1.05rem}
+    .actions{display:flex; gap:8px; margin-top:10px}
+    .btn{appearance:none;border:1px solid #e5e7eb; background:#fff; padding:8px 10px; border-radius:10px; font-weight:700; cursor:pointer}
+    .btn:hover{border-color:#111}
+    .muted{color:#6b7280; font-size:.92rem}
+
+    /* Profile Page (hash route) */
+    .profilePage{display:none}
+    .profilePage.active{display:block}
+    .profile{display:grid; grid-template-columns: 1fr 1.1fr; gap:24px}
+    .profile .big{width:100%; border-radius:16px; height:420px; object-fit:cover; background:#f8fafc}
+    .profile h2{font-size:1.8rem}
+    .kv{display:grid; grid-template-columns: 150px 1fr; gap:8px; margin-top:6px}
+    .kv b{color:#111}
+    .back{margin: 6px 0 18px}
+
+    /* Modal */
+    dialog{border:0; border-radius:16px; padding:0; width:min(720px, 92vw)}
+    .modal{display:grid; grid-template-columns: 1fr 1.2fr}
+    .modal .cover{width:100%; height:360px; object-fit:cover; border-top-left-radius:16px; border-bottom-left-radius:16px; background:#f1f5f9}
+    .modal .content{padding:18px}
+    dialog::backdrop{background:rgba(0,0,0,.6)}
+    .close{position:absolute; right:12px; top:8px; border:0; background:none; font-size:1.25rem; cursor:pointer}
+
+    /* Footer */
+    footer{padding:36px 20px; text-align:center; color:#334155}
+
+    @media (max-width: 860px){
+      .modal{grid-template-columns:1fr}
+      .modal .cover{border-radius:16px 16px 0 0}
+      .profile{grid-template-columns:1fr}
+      .profile .big{height:300px}
+      .links{display:none}
+      .menu{display:block}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{scroll-behavior:auto; animation: none !important; transition: none !important}
+    }
+  </style>
+</head>
+<body>
+
+  <header role="banner">
+    <nav aria-label="Principal">
+      <a class="brand" href="#/">
+        <span class="brand-badge" aria-hidden="true"></span>
+        <span class="brand-name">MVMODELS</span>
+      </a>
+      <ul class="links" id="navLinks">
+        <li><a href="#/">Inicio</a></li>
+        <li><a href="#/modelos">Modelos</a></li>
+        <li><a href="#/contacto">Contacto</a></li>
+      </ul>
+      <button class="menu" id="menuBtn" aria-label="Abrir menú"><i class="fa fa-bars"></i></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div>
+        <h1>MVMODELS</h1>
+        <p>Agencia de modelos líder en Ecuador</p>
+        <a class="cta" href="#/modelos">Ver modelos</a>
+      </div>
+    </section>
+
+    <!-- LISTADO -->
+    <section id="modelsSection">
+      <h2 class="title">Nuestros Modelos</h2>
+
+      <div class="controls" role="region" aria-label="Controles de búsqueda y orden">
+        <input id="searchInput" class="input" type="search" placeholder="Buscar por nombre…" aria-label="Buscar por nombre">
+        <select id="orderSelect" class="select" aria-label="Ordenar">
+          <option value="az" selected>Ordenar A–Z</option>
+          <option value="za">Ordenar Z–A</option>
+        </select>
+      </div>
+
+      <div id="modelsGrid" class="grid" aria-live="polite"></div>
+      <p id="emptyState" class="muted" style="display:none; text-align:center; margin-top:10px">No se encontraron resultados.</p>
+    </section>
+
+    <!-- PÁGINA PERFIL -->
+    <section id="profilePage" class="profilePage" aria-labelledby="profileTitle" aria-live="polite">
+      <button class="btn back" id="backBtn"><i class="fa fa-arrow-left"></i> Volver</button>
+      <div class="profile">
+        <img id="profileImg" class="big" alt="">
+        <div>
+          <h2 id="profileTitle"></h2>
+          <p id="profileIntro" class="muted" style="margin:6px 0 14px"></p>
+          <div class="kv"><b>Nacionalidad:</b> <span id="profileNat">—</span></div>
+          <div class="kv"><b>Reside en:</b> <span id="profileLives">—</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL FICHA -->
+  <dialog id="profileModal" aria-labelledby="modalTitle">
+    <button class="close" id="closeModal" aria-label="Cerrar"><i class="fa fa-times"></i></button>
+    <div class="modal">
+      <img id="modalImg" class="cover" alt="">
+      <div class="content">
+        <h3 id="modalTitle" style="font-size:1.4rem"></h3>
+        <p id="modalIntro" class="muted" style="margin:6px 0 12px"></p>
+        <p><b>Nacionalidad:</b> <span id="modalNat">—</span></p>
+        <p><b>Reside en:</b> <span id="modalLives">—</span></p>
+        <div class="actions" style="margin-top:14px">
+          <button id="openProfileBtn" class="btn">Ver perfil</button>
+          <button id="closeModalBtn" class="btn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <small>&copy; 2025 MVMODELS — Modelos en Ecuador</small>
+  </footer>
+
+  <script>
+    /* ========= Helpers (sin usar $) ========= */
+    const qs  = (sel, el = document) => el.querySelector(sel);
+    const qsa = (sel, el = document) => [...el.querySelectorAll(sel)];
+    const byId = id => document.getElementById(id);
+    const slugify = (str) => {
+      return str
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,'') // quita acentos
+        .replace(/[^a-zA-Z0-9\s-]/g,'') // quita símbolos
+        .trim().replace(/\s+/g,'-').toLowerCase();
+    };
+    const esSort = (a,b) => a.localeCompare(b, 'es', {sensitivity:'base'});
+
+    /* ========= Datos ========= */
+    const NAMES = [
+      "Desiree Aviles","Maria Helena Lopéz","Luisa Lopez","Cinthy Bermudez","Angie Espin","Diana Vallejo","Alfonso","Carla Miotto","Reina Terán","Madelein Nuñez","Patricia Caballero","Estefy Alvarado","Paullette Serrano","Maria José Ramirez","Camila Perez","Brenda Escalante","Steffy Uzcategui","Karlis Bastidas","Robert","Maria Alejandra","Laura Viloria","Mary Contreras","Yady Morales","Ely Martinez","Rosy Granados","Angeliza Aguiar","Natalia Suarez","Laura Camila","Andreina Miquilena","Kim Segovia","Viviana León","Magus Contreras","Alejandra","Jennifer","Jenn","Evelyn Espinoza de los Monteros","Diana Arango","Vicky Barreiro","Zoriana Guillen","Danny Ospina","Cristina Mancero","Aura Giraldo","Marilyn Strubinger","Nelibeth Nava","Claudia Jiraldo","Paula","Ruddy Rovella","Sofia Uzcategui","Vildimar Matute"
+    ];
+
+    // Construye objetos con campos vacíos listos para completar
+    const modelsData = NAMES.map((name, i) => ({
+      id: i + 1,
+      name,
+      slug: slugify(name),
+      // Imagen de placeholder con el nombre para variar resultados
+      image: `https://source.unsplash.com/featured/600x400?face,portrait,${encodeURIComponent(name.split(' ')[0])}`,
+      intro: "",              // ← completar cuando tengas el texto
+      nationality: "",        // ← ejemplo: "Ecuatoriana"
+      resides: ""             // ← ejemplo: "Quito, Ecuador"
+    }));
+
+    /* ========= Estado ========= */
+    let currentOrder = 'az';
+    let currentQuery = '';
+    let currentList = [...modelsData];
+
+    /* ========= Render listado ========= */
+    const grid = byId('modelsGrid');
+    const emptyState = byId('emptyState');
+
+    function render(list){
+      grid.innerHTML = '';
+      if(list.length === 0){
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      list.forEach(m => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img class="photo" src="${m.image}" alt="${m.name}" loading="lazy">
+          <div class="meta">
+            <div class="name">${m.name}</div>
+            <div class="muted">Haz clic para ver ficha</div>
+            <div class="actions">
+              <button class="btn btn-modal" data-slug="${m.slug}">Ficha</button>
+              <button class="btn btn-profile" data-slug="${m.slug}">Ver perfil</button>
+            </div>
+          </div>
+        `;
+        // Click en la tarjeta → abre modal
+        card.querySelector('.photo').addEventListener('click', () => openModal(m.slug));
+        card.querySelector('.name').addEventListener('click', () => openModal(m.slug));
+        // Botones
+        card.querySelector('.btn-modal').addEventListener('click', () => openModal(m.slug));
+        card.querySelector('.btn-profile').addEventListener('click', () => goProfile(m.slug));
+        grid.appendChild(card);
+      });
+    }
+
+    /* ========= Filtro + Orden ========= */
+    function applyFilters(){
+      let list = modelsData.filter(m => m.name.toLowerCase().includes(currentQuery.toLowerCase()));
+      list.sort((a,b) => currentOrder === 'az' ? esSort(a.name, b.name) : esSort(b.name, a.name));
+      currentList = list;
+      render(list);
+    }
+
+    byId('searchInput').addEventListener('input', (e) => {
+      currentQuery = e.target.value || '';
+      applyFilters();
+    });
+
+    byId('orderSelect').addEventListener('change', (e) => {
+      currentOrder = e.target.value;
+      applyFilters();
+    });
+
+    /* ========= Modal (Ficha) ========= */
+    const dlg = byId('profileModal');
+    const closeModal = () => { if (dlg.open) dlg.close(); };
+    byId('closeModal').addEventListener('click', closeModal);
+    byId('closeModalBtn').addEventListener('click', closeModal);
+
+    function openModal(slug){
+      const m = modelsData.find(x => x.slug === slug);
+      if(!m) return;
+      byId('modalImg').src = m.image;
+      byId('modalImg').alt = m.name;
+      byId('modalTitle').textContent = m.name;
+      byId('modalIntro').textContent = m.intro || 'Sin información aún.';
+      byId('modalNat').textContent = m.nationality || '—';
+      byId('modalLives').textContent = m.resides || '—';
+      byId('openProfileBtn').onclick = () => { closeModal(); goProfile(slug); };
+      dlg.showModal();
+    }
+
+    /* ========= Ruta Perfil (hash) ========= */
+    const profilePage = byId('profilePage');
+    function goProfile(slug){
+      location.hash = `#/modelos/${slug}`;
+    }
+    function showList(){
+      profilePage.classList.remove('active');
+      byId('modelsSection').style.display = '';
+      byId('home').style.display = '';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    function showProfile(slug){
+      const m = modelsData.find(x => x.slug === slug);
+      if(!m){ showList(); return; }
+      byId('profileImg').src = m.image;
+      byId('profileImg').alt = m.name;
+      byId('profileTitle').textContent = m.name;
+      byId('profileIntro').textContent = m.intro || 'Sin información aún.';
+      byId('profileNat').textContent = m.nationality || '—';
+      byId('profileLives').textContent = m.resides || '—';
+      byId('home').style.display = 'none';
+      byId('modelsSection').style.display = 'none';
+      profilePage.classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    window.addEventListener('hashchange', () => {
+      const m = location.hash.match(/^#\/modelos\/(.+)$/);
+      if(m){ showProfile(m[1]); }
+      else{ showList(); }
+    });
+    byId('backBtn').addEventListener('click', () => history.replaceState(null,'', '#/modelos'));
+
+    /* ========= Menú móvil ========= */
+    byId('menuBtn').addEventListener('click', () => {
+      const nav = byId('navLinks');
+      nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    /* ========= Init ========= */
+    (function init(){
+      // Por defecto: ordenar A–Z
+      currentOrder = 'az';
+      applyFilters();
+
+      // Si la URL ya trae un perfil, mostrarlo
+      if (location.hash.startsWith('#/modelos/')){
+        const slug = location.hash.replace('#/modelos/','');
+        showProfile(slug);
+      }
+    })();
+
+    /* ========= Tests en runtime (no modificar tests existentes) ========= */
+    (function tests(){
+      try {
+        console.assert(typeof qs === 'function' && typeof qsa === 'function', 'Helpers qs/qsa deben existir');
+        console.assert(!('' in window.$), 'No debe existir una función $ propia (puede existir de jQuery, pero no definimos ninguna)');
+
+        // Conteo base
+        console.assert(modelsData.length === NAMES.length, 'modelsData debe coincidir con NAMES');
+
+        // Render inicial
+        console.assert(qsa('.card').length === modelsData.length, 'Debe renderizar una tarjeta por modelo');
+
+        // Buscar "Desiree"
+        byId('searchInput').value = 'Desiree';
+        byId('searchInput').dispatchEvent(new Event('input'));
+        let count = qsa('.card').length;
+        console.assert(count === 1, 'Search: debe haber 1 resultado para "Desiree"');
+
+        // Reset búsqueda
+        byId('searchInput').value = '';
+        byId('searchInput').dispatchEvent(new Event('input'));
+
+        // Orden A–Z
+        byId('orderSelect').value = 'az';
+        byId('orderSelect').dispatchEvent(new Event('change'));
+        let firstName = qs('.card .name')?.textContent?.trim();
+        console.assert(firstName === 'Alejandra', 'Orden A–Z: el primero debe ser "Alejandra"');
+
+        // Orden Z–A
+        byId('orderSelect').value = 'za';
+        byId('orderSelect').dispatchEvent(new Event('change'));
+        firstName = qs('.card .name')?.textContent?.trim();
+        console.assert(firstName === 'Zoriana Guillen', 'Orden Z–A: el primero debe ser "Zoriana Guillen"');
+
+        // Modal abre
+        const firstCardBtn = qs('.btn-modal');
+        firstCardBtn.click();
+        console.assert(byId('profileModal').open === true, 'El modal debe abrir al hacer clic en Ficha');
+        byId('closeModalBtn').click();
+
+        // Perfil (ruta)
+        const firstProfileBtn = qs('.btn-profile');
+        const slug = firstProfileBtn.getAttribute('data-slug');
+        firstProfileBtn.click();
+        console.assert(location.hash === `#/modelos/${slug}`, 'Ruta: hash debe cambiar a #/modelos/<slug>');
+
+        // Volver
+        byId('backBtn').click();
+      } catch(e){
+        console.warn('Tests: error durante verificación:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
