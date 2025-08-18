@@ -1,0 +1,7 @@
+*** Begin Patch
+*** Update File: tsconfig.json
+@@
+ "compilerOptions": {
+@@
+ },
++"exclude": ["sanity/**", "node_modules"]

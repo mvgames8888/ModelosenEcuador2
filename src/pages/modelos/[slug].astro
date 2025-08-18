@@ -1,0 +1,47 @@
+---
+import { sanity } from "../../lib/sanity";
+import { MODELO_BY_SLUG } from "../../lib/queries";
+import imageUrlBuilder from "@sanity/image-url";
+
+const { slug } = Astro.params;
+const data = await sanity.fetch(MODELO_BY_SLUG, { slug });
+
+if (!data) {
+  throw new Error(`Modelo no encontrado: ${slug}`);
+}
+
+const builder = imageUrlBuilder(sanity);
+const photo = data.photo
+  ? builder.image(data.photo).width(1000).height(700).fit("crop").url()
+  : `/images/models/${data.slug}.webp`;
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>{data.name} — MVMODELS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      .wrap{max-width:1000px;margin:0 auto;padding:24px}
+      .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;margin-top:14px}
+      .big{width:100%;height:420px;object-fit:cover;border-radius:16px;background:#f1f5f9}
+      .muted{color:#64748b}
+      .btn{display:inline-block;border:1px solid #e5e7eb;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700}
+      @media (max-width:860px){ .grid{grid-template-columns:1fr} .big{height:300px} }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <a href="/modelos" class="btn">← Volver</a>
+      <section class="grid">
+        <img src={photo} alt={data.name} class="big" />
+        <div>
+          <h1 style="margin:0">{data.name}</h1>
+          <p class="muted" style="margin:8px 0 12px">{data.intro || 'Sin información aún.'}</p>
+          <p><b>Nacionalidad:</b> {data.nationality || '—'}</p>
+          <p><b>Reside en:</b> {data.resides || '—'}</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
